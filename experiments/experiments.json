@@ -1,0 +1,186 @@
+{
+  "note": "Recorded results from the Jindal Stainless SPARK 2026 Stage 2 deck. Development principle: change ONE major factor -> measure -> validate -> retain or reject. Re-verify every number after retraining (preprocessing/checkpoint audit still pending in the deck).",
+  "validation_images": 994,
+  "test_images_held_out": 998,
+  "multi_label_framework": {
+    "status": "gpu_smoke_tests_passed_not_trained",
+    "dataset_audit": {
+      "status": "PASSED_WITH_ISSUES",
+      "raw_images": 12568,
+      "readable_images": 12568,
+      "annotated_image_ids_covered": "6666/6666",
+      "images_without_annotation_rows": 5902,
+      "images_in_splits": 12555,
+      "split_image_counts": {
+        "train": 9669,
+        "val": 1443,
+        "test": 1443
+      },
+      "exact_duplicate_groups": 0,
+      "perceptual_hash_candidate_pairs": 211,
+      "perceptual_hash_cross_split_candidates_not_confirmed": 64,
+      "high_confidence_near_duplicate_groups": 44,
+      "high_confidence_cross_split_groups_after_repair": 0,
+      "duplicate_label_conflict_groups_quarantined": 6,
+      "duplicate_label_conflict_images_quarantined": 12,
+      "malformed_rle_images_quarantined": 1,
+      "overlap_images": 0,
+      "training_support": {
+        "class_1": {
+          "positive_images": 690,
+          "positive_pixels": 3008564,
+          "sampling_boost": 2.4
+        },
+        "class_2": {
+          "positive_images": 189,
+          "positive_pixels": 639851,
+          "sampling_boost": 4.6
+        },
+        "class_3": {
+          "positive_images": 3960,
+          "positive_pixels": 100526460,
+          "sampling_boost": 1.0
+        },
+        "class_4": {
+          "positive_images": 617,
+          "positive_pixels": 21516105,
+          "sampling_boost": 2.5
+        }
+      },
+      "audit_report": "../data/processed/audit_report.json"
+    },
+    "gpu_smoke_report": "../outputs/multilabel/smoke_test_report.json",
+    "runtime_estimate_note": "Epoch estimates include tile-level train/validation GPU steps and apply a 1.3x early-stop / 1.7x maximum-epoch overhead allowance. Data loading and full-image final evaluation are not directly benchmarked; no full training has been run.",
+    "class_identifiers": [
+      "class_1",
+      "class_2",
+      "class_3",
+      "class_4"
+    ],
+    "common_protocol": {
+      "outputs": "four independent logits with sigmoid probabilities",
+      "loss": "BCE-with-logits + soft Dice",
+      "optimizer": "AdamW",
+      "preprocessing": "CLAHE + configured ImageNet mean/std normalization",
+      "mixed_precision": true,
+      "gradient_accumulation": true,
+      "activation_checkpointing": true,
+      "scheduler": "CosineAnnealingLR",
+      "early_stopping": "mean per-class pooled Dice on validation tiles; classes absent from both target and prediction are excluded",
+      "smoke_test": "one warm-up plus three repeated real-data CUDA train and validation steps; runtime estimates are compute-based, not full-training measurements"
+    },
+    "models": [
+      {
+        "id": "M01",
+        "architecture": "U-Net++",
+        "encoder": "ResNet-34",
+        "config_file": "configs/M01_unetpp_resnet34.yaml",
+        "batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "measured_metrics": null,
+        "gpu_smoke_test": "passed",
+        "parameters": 26191684,
+        "peak_allocated_vram_gib": 0.593,
+        "peak_reserved_vram_gib": 0.625,
+        "median_train_step_seconds": 0.187,
+        "median_validation_step_seconds": 0.018,
+        "estimated_gpu_hours_per_epoch": 1.78,
+        "estimated_gpu_hours_until_earliest_early_stop": 20.8,
+        "estimated_gpu_hours_at_max_epochs": 121.0
+      },
+      {
+        "id": "M02",
+        "architecture": "U-Net",
+        "encoder": "EfficientNet-B0",
+        "config_file": "configs/M02_unet_efficientnet_b0.yaml",
+        "batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "measured_metrics": null,
+        "gpu_smoke_test": "passed",
+        "parameters": 6251904,
+        "peak_allocated_vram_gib": 0.491,
+        "peak_reserved_vram_gib": 0.523,
+        "median_train_step_seconds": 0.295,
+        "median_validation_step_seconds": 0.025,
+        "estimated_gpu_hours_per_epoch": 1.40,
+        "estimated_gpu_hours_until_earliest_early_stop": 16.4,
+        "estimated_gpu_hours_at_max_epochs": 95.4
+      },
+      {
+        "id": "M03",
+        "architecture": "Feature Pyramid Network",
+        "encoder": "EfficientNet-B0",
+        "config_file": "configs/M03_fpn_efficientnet_b0.yaml",
+        "batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "measured_metrics": null,
+        "gpu_smoke_test": "passed",
+        "parameters": 5759872,
+        "peak_allocated_vram_gib": 0.496,
+        "peak_reserved_vram_gib": 0.512,
+        "median_train_step_seconds": 0.221,
+        "median_validation_step_seconds": 0.023,
+        "estimated_gpu_hours_per_epoch": 1.05,
+        "estimated_gpu_hours_until_earliest_early_stop": 12.3,
+        "estimated_gpu_hours_at_max_epochs": 71.6
+      },
+      {
+        "id": "M04",
+        "architecture": "DeepLabV3+",
+        "encoder": "ResNet-18",
+        "config_file": "configs/M04_deeplabv3plus_resnet18.yaml",
+        "batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "measured_metrics": null,
+        "gpu_smoke_test": "passed",
+        "parameters": 12330068,
+        "peak_allocated_vram_gib": 0.344,
+        "peak_reserved_vram_gib": 0.367,
+        "median_train_step_seconds": 0.128,
+        "median_validation_step_seconds": 0.015,
+        "estimated_gpu_hours_per_epoch": 0.61,
+        "estimated_gpu_hours_until_earliest_early_stop": 7.2,
+        "estimated_gpu_hours_at_max_epochs": 41.6
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "name": "Baseline",
+      "config_file": "config.yaml",
+      "encoder": "scratch",
+      "loss": "dice_ce",
+      "mean_defect_dice_val": 0.4455
+    },
+    {
+      "name": "Exp1",
+      "encoder": "scratch",
+      "change": "single-factor variant vs baseline (see deck)",
+      "mean_defect_dice_val": 0.4733
+    },
+    {
+      "name": "Exp2",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "arch": "U-Net++",
+      "champion": true,
+      "mean_defect_dice_val": 0.5286,
+      "note": "Best validated Mean Defect Dice. Model comparison chart in the deck also reports 57.5% for ImageNet ResNet-34 + U-Net++ - audit which evaluation produced each number before quoting externally."
+    },
+    {
+      "name": "Exp3",
+      "mean_defect_dice_val": 0.4769
+    },
+    {
+      "name": "Exp4",
+      "mean_defect_dice_val": 0.4383
+    },
+    {
+      "name": "Exp5",
+      "mean_defect_dice_locked_eval": 0.3204,
+      "class4_edge_crack_dice": 0.0,
+      "note": "Hidden failure: overall Dice looked merely lower while one rare class collapsed entirely. Always report per-class Dice/IoU."
+    }
+  ],
+  "next_single_factors_from_exp2": ["multi-scale only", "boundary only", "new loss only"]
+}

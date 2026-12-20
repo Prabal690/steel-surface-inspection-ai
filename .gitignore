@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# User-provided data (keep folder structure only)
+data/raw/images/*
+data/raw/*.csv
+data/processed/masks/*
+data/processed/multilabel_masks/*
+data/processed/*.csv
+data/processed/*.json
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Training artefacts
+checkpoints/*
+!checkpoints/.gitkeep
+outputs/*
+!outputs/.gitkeep
+
+# Local credentials and Python test/tool caches
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

@@ -1,0 +1,44 @@
+queue_name: initial_model_comparison
+defaults:
+  val_percent: 100
+  optimizer: AdamW
+  loss: bce_dice
+  seed: 42
+  amp: true
+  gradient_checkpointing: true
+  early_stopping: true
+  patience: 8
+  rare_sampling: true
+  clahe: true
+  augmentation: medium
+  tile_shape: 256x256
+  allow_weight_download: false
+
+experiments:
+  - model: M04
+    name: deeplab_full_20ep
+    epochs: 20
+    train_percent: 100
+    batch_size: 4
+    gradient_accumulation_steps: 4
+
+  - model: M03
+    name: fpn_60pct_15ep
+    epochs: 15
+    train_percent: 60
+    batch_size: 4
+    gradient_accumulation_steps: 4
+
+  - model: M02
+    name: unet_50pct_10ep
+    epochs: 10
+    train_percent: 50
+    batch_size: 4
+    gradient_accumulation_steps: 4
+
+  - model: M01
+    name: unetpp_40pct_5ep
+    epochs: 5
+    train_percent: 40
+    batch_size: 2
+    gradient_accumulation_steps: 8

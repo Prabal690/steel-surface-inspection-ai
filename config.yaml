@@ -1,0 +1,54 @@
+# Default experiment config (Exp 2 champion recipe from the SPARK deck).
+# Override per run with CLI flags in train.py, e.g.:
+#   python train.py --exp-name exp5_multiscale --encoder resnet34 --loss focal_tversky
+
+data:
+  img_dir: data/raw/images
+  annotations_csv: data/raw/train.csv
+  mask_dir: data/processed/masks
+  tiles_csv: data/processed/tiles.csv
+  splits_csv: data/processed/splits.csv
+  tile_size: 256
+  train_stride: 256          # non-overlapping training tiles
+  use_clahe: true            # MUST match inference for a checkpoint (audit!)
+  num_workers: 2
+
+model:
+  encoder: resnet34          # resnet34 (ImageNet) | scratch
+  encoder_weights: imagenet  # imagenet | none
+  in_channels: 3
+  num_classes: 5
+  deep_supervision: false
+  use_aspp: false              # multi-scale ASPP bottleneck (single-factor A/B vs champion)
+  gradient_checkpointing: true # trade a little compute for lower GPU activation memory
+
+training:
+  epochs: 40
+  batch_size: 16              # benchmarked on RTX 3050 Laptop 4 GB with mixed precision
+  gradient_accumulation_steps: 1
+  lr: 0.0003
+  weight_decay: 0.0001
+  optimizer: adamw
+  scheduler: cosine
+  amp: true                  # mixed precision
+  channels_last: true        # faster Tensor Core convolution layout on CUDA
+  cudnn_benchmark: false     # avoid extra autotuning workspace on 4 GB GPUs
+  loss: combined             # dice_ce | focal_tversky | combined
+  class_weights: [0.2, 1.0, 1.5, 2.0, 2.5]   # bg down-weighted (97.8% bg pixels)
+  rare_sampling: true        # rare-defect-aware WeightedRandomSampler
+  grad_clip: 1.0
+  seed: 42
+
+inference:
+  tile_size: 256
+  stride: 192                # 64px overlap
+  threshold: 0.5             # or per-class thresholds from calibrate_thresholds.py
+  min_area: 32
+  tta: false                 # horizontal-flip TTA (~2x latency, usually +Dice)
+  morphology: false          # 3x3 closing in clean_mask (A/B on validation)
+
+rare_class_boost:            # oversampling boost per defect class id
+  1: 1.5                     # scratch
+  2: 2.0                     # scale
+  3: 3.0                     # roll mark
+  4: 5.0                     # edge crack (rarest)

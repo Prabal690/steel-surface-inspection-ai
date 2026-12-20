@@ -1,0 +1,43 @@
+data:
+  img_dir: data/raw/images
+  mask_dir: data/processed/masks
+  multilabel_mask_dir: data/processed/multilabel_masks
+  tiles_csv: data/processed/tiles.csv
+  tile_size: 256
+  use_clahe: true
+  normalize_imagenet: true
+  image_mean: [0.485, 0.456, 0.406]
+  image_std: [0.229, 0.224, 0.225]
+  num_workers: 2
+
+inference:
+  stride: 192
+  threshold: 0.5
+
+model:
+  id: M03
+  encoder_weights: imagenet
+  gradient_checkpointing: true
+
+training:
+  epochs: 40
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  lr: 0.0003
+  weight_decay: 0.0001
+  amp: true
+  channels_last: true
+  cudnn_benchmark: false
+  bce_weight: 1.0
+  dice_weight: 1.0
+  rare_sampling: true
+  grad_clip: 1.0
+  early_stopping_patience: 8
+  early_stopping_min_delta: 0.001
+  seed: 42
+
+rare_class_boost:
+  1: 2.4
+  2: 4.6
+  3: 1.0
+  4: 2.5
